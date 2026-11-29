@@ -14,7 +14,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useOnline } from "@/lib/offline/online";
-import Logo from "./Logo";
+import Logo, { LogoMark } from "./Logo";
 
 /** Fired on window when a nav link to the current page is clicked; detail = href. */
 export const SAME_PAGE_EVENT = "hangugo:same-page";
@@ -72,9 +72,17 @@ export default function Nav({ email }: { email: string | null }) {
   };
   return (
     <header className="sticky top-[env(safe-area-inset-top,0px)] z-10 border-b border-line bg-paper/90 backdrop-blur">
-      <nav className="mx-auto flex max-w-6xl items-center gap-0.5 px-3 py-2 sm:gap-1 sm:px-6">
-        <Link href="/" className="mr-2" aria-label="Home">
-          <Logo />
+      <nav className="mx-auto flex min-w-0 max-w-6xl items-center gap-0.5 px-3 py-2 sm:gap-1 sm:px-6">
+        {/* Full wordmark from sm up; on phones the short mark, or the bar
+            (logo + nine icons) is wider than the screen and the page scrolls
+            sideways. */}
+        <Link href="/" className="mr-1.5 shrink-0 sm:mr-2" aria-label="Home">
+          <span className="sm:hidden">
+            <LogoMark />
+          </span>
+          <span className="hidden sm:inline">
+            <Logo />
+          </span>
         </Link>
         {LINKS.filter((link) => online || link.offline).map((link) => (
           <NavLink key={link.href} link={link} pathname={pathname} online={online} pending={pending === link.href} onGo={go} />
