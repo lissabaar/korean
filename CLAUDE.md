@@ -1,9 +1,10 @@
-# INLEX — Korean vocabulary app
+# HANIWORD — Korean vocabulary app
 
-**INLEX** (written in caps; chosen 2026-10-23 after checking app stores and
-the web for clashes in language learning — `lib/site.ts` SITE_NAME). The
+**HANIWORD** (written in caps; renamed 2026-11-28 from INLEX, which another
+owner holds for software in the EU/UK; "Haniword" had no matches in the WIPO
+brand database — `lib/site.ts` SITE_NAME). The
 icon (`lib/app-icon.tsx`, drawn as SVG for every size: tab icon, home-screen
-icons, apple-icon, link preview) is a bold "in" over a highlighter stroke;
+icons, apple-icon, link preview) is a bold "h" over a highlighter stroke;
 the wordmark is `components/Logo.tsx`. Internal names (storage keys, the
 anonymous e-mail domain, the repo) keep "hangugo" — renaming them would drop
 data kept on phones.

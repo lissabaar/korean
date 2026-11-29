@@ -5,12 +5,14 @@
  */
 
 /**
- * The app's name (chosen 2026-10-23, checked against app stores and the web
- * for clashes in language learning). Written in caps. Internal names —
+ * The app's name (changed 2026-11-28 from INLEX: the WIPO brand database
+ * showed INLEX registered for software in the EU and UK by another owner;
+ * "Haniword" had no matches there). "Hani" is honey-sweet wordplay on
+ * "word". Written in caps, as one word. Internal names —
  * storage keys, the anonymous accounts' e-mail domain — keep "hangugo" on
  * purpose: renaming them would drop data kept on phones.
  */
-export const SITE_NAME = "INLEX";
+export const SITE_NAME = "HANIWORD";
 
 /** What it is, in a few words: the title's second half and the tagline. */
 export const SITE_TAGLINE = "learn Korean words from what you read";

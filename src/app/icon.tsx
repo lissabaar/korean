@@ -1,5 +1,5 @@
 /**
- * The browser-tab icon (favicon): the INLEX mark from lib/app-icon.tsx.
+ * The browser-tab icon (favicon): the HANIWORD mark from lib/app-icon.tsx.
  *
  * Next.js metadata file: generated at build time with ImageResponse
  * (next/og); Next.js adds the <link rel="icon"> itself. Replaces the old

@@ -1,6 +1,6 @@
 /**
- * The INLEX icon as a picture for ImageResponse (next/og): a bold lowercase
- * "in" in white on a deep celadon gradient, with a light highlighter stroke
+ * The HANIWORD icon as a picture for ImageResponse (next/og): a bold lowercase
+ * "h" in white on a deep celadon gradient, with a light highlighter stroke
  * under it — a word marked in a text, which is what the app is about (words
  * picked from what you read). Used for every icon: the browser tab
  * (app/icon.tsx), the home-screen icons named in the manifest
@@ -31,12 +31,11 @@ export function appIcon(size: number) {
         background: "linear-gradient(140deg, #6a9a85 0%, #3c5f52 55%, #2a4239 100%)",
       }}
     >
-      {/* "in" as one vector drawing (no seams where shapes meet): the i's
-          dot and stem, the n's stem and arch, all in one stroke weight. */}
+      {/* "h" as one vector drawing (no seams where shapes meet): the tall
+          stem and the arch with its leg, all in one stroke weight. */}
       <svg width={52 * u} height={50 * u} viewBox="0 0 52 50" style={{ marginTop: -4 * u }}>
-        <circle cx="6" cy="6" r="5.5" fill={INK} />
-        <path d="M6 19 V44" stroke={INK} strokeWidth="11" strokeLinecap="round" fill="none" />
-        <path d="M25 44 V30 A10.5 10.5 0 0 1 46 30 V44" stroke={INK} strokeWidth="11" strokeLinecap="round" fill="none" />
+        <path d="M12 6 V44" stroke={INK} strokeWidth="11" strokeLinecap="round" fill="none" />
+        <path d="M12 32 A14 14 0 0 1 40 32 V44" stroke={INK} strokeWidth="11" strokeLinecap="round" fill="none" />
       </svg>
       {/* The highlighter stroke under the word. */}
       <div

@@ -1,5 +1,5 @@
 /**
- * The INLEX wordmark: the name in caps, "IN" underlined by the same light
+ * The HANIWORD wordmark: the name in caps, "HANI" underlined by the same light
  * highlighter stroke as the app icon (lib/app-icon.tsx) — a word marked in a
  * text. Shown in the nav, on the sign-in / sign-up form and the privacy page.
  *
@@ -17,11 +17,11 @@ export default function Logo({ size = "md" }: { size?: "md" | "lg" }) {
       }`}
       aria-label={SITE_NAME}
     >
-      {/* The highlighter: a light band across the lower part of "IN". */}
+      {/* The highlighter: a light band across the lower part of "HANI". */}
       <span className="bg-[linear-gradient(transparent_62%,var(--color-celadon-soft)_62%)] px-px" aria-hidden>
-        IN
+        HANI
       </span>
-      <span aria-hidden>LEX</span>
+      <span aria-hidden>WORD</span>
     </span>
   );
 }
