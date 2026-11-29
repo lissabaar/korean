@@ -498,7 +498,11 @@ NOT sign anyone in (`autoSignInAfterVerification: false`): the person signs in
 on the form afterwards, so the anonymous session is still there and
 `moveAnonymousData` carries the words over. Google accounts are confirmed by
 Google; accounts existing before the switch were marked confirmed by migration
-`20261129050000`. Password reset is not built yet.
+`20261129050000`. Password reset: /forgot-password mails a one-hour link
+(`sendResetPassword`, `sendPasswordResetMail`), Better Auth checks it and lands
+on /reset-password?token=…; saving signs out other devices and marks the
+address confirmed (`onPasswordReset`). The request page never says whether an
+account exists.
 
 **Pronunciation** (`SpeakButton`, `speakKorean`): first a real audio file from
 `/api/tts` (Gemini TTS, `lib/tts.ts`; model `GEMINI_TTS_MODEL`, voice

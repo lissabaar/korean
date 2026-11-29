@@ -178,6 +178,11 @@ export default function AuthForm({
           autoComplete={isSignUp ? "new-password" : "current-password"}
           hint={isSignUp ? "At least 10 characters." : undefined}
         />
+        {!isSignUp && (
+          <Link href="/forgot-password" className="-mt-2 self-end text-sm text-muted underline underline-offset-4">
+            Forgot password?
+          </Link>
+        )}
 
         {error && (
           <p

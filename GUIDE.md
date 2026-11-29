@@ -261,6 +261,8 @@ hangugo/
 │   │   ├── privacy/page.tsx         /privacy — что храним и почему нет баннера про куки
 │   │   ├── sign-in/page.tsx         /sign-in — вход
 │   │   ├── sign-up/page.tsx         /sign-up — регистрация
+│   │   ├── forgot-password/page.tsx  /forgot-password — «забыли пароль?»: письмо со ссылкой
+│   │   ├── reset-password/page.tsx   /reset-password — сюда ведёт ссылка из письма, ввод нового пароля
 │   │   ├── (app)/                   само приложение (группа: в адрес не попадает)
 │   │   │   ├── layout.tsx           проверка сессии / анонимный старт + навигация
 │   │   │   ├── page.tsx             /           — главная: счётчики, Learn/Review/Add
@@ -319,6 +321,7 @@ hangugo/
 │   │   ├── StarterSeed.tsx          невидимый: новому аккаунту без слов добавляет готовые категории
 │   │   ├── StatsView.tsx            статистика в браузере (дни — по часовому поясу пользователя)
 │   │   ├── HanjaBrowser.tsx         страница ханча: поиск, группы по слогам, «ещё слова», тренировка
+│   │   ├── PasswordReset.tsx        формы сброса пароля (запрос ссылки и новый пароль)
 │   │   ├── Logo.tsx                 надпись HANIWORD («HANI» на полоске-маркере) — меню, вход, privacy
 │   │   └── OfflineSync.tsx          невидимый: шлёт офлайн-ответы, обновляет пакет, включает service worker
 │   │
@@ -332,7 +335,7 @@ hangugo/
 │       ├── auth-client.ts           то же для браузера: signIn, signUp, signOut
 │       ├── session.ts               кто делает запрос: getUserId(), currentUser()
 │       ├── ai-budget.ts             кредиты на ИИ, журнал расходов, дневной лимит
-│       ├── email.ts                 отправка писем через Resend (письмо подтверждения почты)
+│       ├── email.ts                 отправка писем через Resend (подтверждение почты, сброс пароля)
 │       ├── tts.ts                   озвучка слова через Gemini TTS (PCM → WAV); файл кэшируется в WordAudio
 │       ├── stats.ts                 числа для /stats (GET /api/stats?tz=…)
 │       ├── anonymous-cleanup.ts     раз в день удаляет брошенные анонимные аккаунты (пустые — через сутки, остальные — через 30 дней)

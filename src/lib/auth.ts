@@ -19,7 +19,7 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { anonymous } from "better-auth/plugins";
 import { prisma } from "./db";
-import { sendVerificationMail } from "./email";
+import { sendPasswordResetMail, sendVerificationMail } from "./email";
 import { moveAnonymousData } from "./words/merge-anonymous";
 
 /**
@@ -83,6 +83,28 @@ export const auth = betterAuth({
     // anonymous visitors never use this path. Accounts that existed before
     // this was switched on were marked confirmed by a migration.
     requireEmailVerification: true,
+
+    // "Forgot password": /forgot-password asks for the mail, the link lands
+    // on /reset-password with a one-time token (one hour).
+    resetPasswordTokenExpiresIn: 60 * 60,
+    sendResetPassword: async ({ user, url }) => {
+      try {
+        await sendPasswordResetMail(user.email, url);
+      } catch (error) {
+        // The page always says "if the address has an account, a mail is on
+        // its way", so a failure here is only logged.
+        console.error("[email] password reset mail failed:", error);
+      }
+    },
+    // A new password signs out every other device (someone may have known
+    // the old one).
+    revokeSessionsOnPasswordReset: true,
+    // Opening the link proved the person owns the mailbox, so the address
+    // counts as confirmed too — otherwise an unconfirmed account would reset
+    // its password and still be unable to sign in.
+    onPasswordReset: async ({ user }) => {
+      await prisma.user.update({ where: { id: user.id }, data: { emailVerified: true } });
+    },
   },
 
   emailVerification: {
