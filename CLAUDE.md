@@ -507,7 +507,9 @@ Cards: swipe right-to-left = Next once the answer is shown. Cloud TTS would be t
 npm run dev                        # start dev server
 npx prisma migrate dev --name x    # new migration
 npx prisma studio                  # browse the DB in the browser
-npm run build                      # typecheck + production build
+npm run build                      # apply pending DB migrations (prisma migrate deploy, via
+                                   # DIRECT_URL) + typecheck + production build — so every
+                                   # Vercel deploy migrates the database by itself
 npm run test:scenarios             # every user scenario on the live DB with throwaway users
                                    # (~5 cents of AI); run after larger changes
 npx auth generate                  # regenerate auth models after a better-auth upgrade
