@@ -8,26 +8,31 @@
  * state, react to clicks and call the API with fetch(). It cannot touch the
  * database or secret keys.
  *
- * Uses the Better Auth browser client (lib/auth-client.ts). After success it
- * goes to the home page.
+ * Uses the Better Auth browser client (lib/auth-client.ts). After sign-in it
+ * goes to the home page. After sign-up (and when sign-in says the address is
+ * not confirmed yet) it shows "check your mail" with a button to send the
+ * link again; the confirmation itself is by the link in the mail.
  */
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Logo from "@/components/Logo";
-import { signIn, signUp } from "@/lib/auth-client";
+import { authClient, signIn, signUp } from "@/lib/auth-client";
 
 /**
  * `mode` picks sign-in or sign-up (sign-up also asks for an optional name).
- * `googleEnabled` shows "Continue with Google".
+ * `googleEnabled` shows "Continue with Google". `justVerified` shows a note
+ * that the address was just confirmed (the link in the mail leads here).
  */
 export default function AuthForm({
   mode,
   googleEnabled,
+  justVerified = false,
 }: {
   mode: "sign-in" | "sign-up";
   googleEnabled: boolean;
+  justVerified?: boolean;
 }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -35,8 +40,19 @@ export default function AuthForm({
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  /** Set once a confirmation mail was sent to this address: shows the "check your mail" panel. */
+  const [mailSentTo, setMailSentTo] = useState<string | null>(null);
+  /** Text under the "send again" button: confirmation or failure. */
+  const [resendNote, setResendNote] = useState<string | null>(null);
 
   const isSignUp = mode === "sign-up";
+
+  /** Ask Better Auth to mail a fresh confirmation link to `address`. */
+  async function resendLink(address: string) {
+    setResendNote(null);
+    const result = await authClient.sendVerificationEmail({ email: address, callbackURL: "/sign-in?verified=1" });
+    setResendNote(result.error ? "Could not send the mail. Try again in a minute." : "Sent. Check your inbox and spam folder.");
+  }
 
   /**
    * Send the form to Better Auth; on success go home and re-read the session, on
@@ -54,12 +70,52 @@ export default function AuthForm({
     setBusy(false);
 
     if (result.error) {
+      // Sign-in with an address that was never confirmed: Better Auth mails a
+      // new link by itself (sendOnSignIn), so just say so.
+      if (result.error.code === "EMAIL_NOT_VERIFIED") {
+        setMailSentTo(email);
+        return;
+      }
       setError(result.error.message ?? "That did not work. Try again.");
+      return;
+    }
+
+    // Sign-up does not sign the person in until the address is confirmed.
+    if (isSignUp) {
+      setMailSentTo(email);
       return;
     }
 
     router.push("/");
     router.refresh();
+  }
+
+  if (mailSentTo) {
+    return (
+      <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center px-5 py-10">
+        <p className="mb-4">
+          <Logo size="lg" />
+        </p>
+        <h1 className="mb-2 text-2xl font-bold tracking-tight">Check your email</h1>
+        <p className="mb-6 text-sm text-muted">
+          We sent a link to <span className="font-medium text-ink">{mailSentTo}</span>. Open it to
+          confirm the address, then sign in here. It can take a minute; look in spam too.
+        </p>
+        <button
+          type="button"
+          onClick={() => resendLink(mailSentTo)}
+          className="rounded-md border border-line bg-surface px-4 py-3 font-medium"
+        >
+          Send the link again
+        </button>
+        {resendNote && <p className="mt-3 text-sm text-muted">{resendNote}</p>}
+        <p className="mt-6 text-sm text-muted">
+          <Link href="/sign-in" className="text-celadon-deep underline underline-offset-4">
+            Back to sign in
+          </Link>
+        </p>
+      </main>
+    );
   }
 
   return (
@@ -75,6 +131,12 @@ export default function AuthForm({
           ? "Free AI credits, and the words you already added come along."
           : "Pick up where your reviews left off. Words added without an account come along."}
       </p>
+
+      {justVerified && (
+        <p role="status" className="mb-4 rounded-md bg-celadon-soft px-3 py-2 text-sm text-celadon-deep">
+          Email confirmed. Sign in to continue.
+        </p>
+      )}
 
       {googleEnabled && (
         <>

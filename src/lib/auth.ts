@@ -19,6 +19,7 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { anonymous } from "better-auth/plugins";
 import { prisma } from "./db";
+import { sendVerificationMail } from "./email";
 import { moveAnonymousData } from "./words/merge-anonymous";
 
 /**
@@ -77,9 +78,33 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 10,
-    // Verification needs a mail provider. Left off so the app runs with no
-    // external services; turn it on before this is reachable from outside.
-    requireEmailVerification: false,
+    // A password account cannot sign in until its address is confirmed by the
+    // link mailed below (lib/email.ts). Google accounts arrive confirmed;
+    // anonymous visitors never use this path. Accounts that existed before
+    // this was switched on were marked confirmed by a migration.
+    requireEmailVerification: true,
+  },
+
+  emailVerification: {
+    // Mail the link right after sign-up, and again when someone tries to sign
+    // in with an address that is still unconfirmed (so a lost mail is not a
+    // dead end).
+    sendOnSignUp: true,
+    sendOnSignIn: true,
+    // Do NOT sign in by the link itself: the person signs in on the form
+    // afterwards, in the browser that still holds the anonymous session, so
+    // the words added before sign-up are carried over (anonymous plugin).
+    autoSignInAfterVerification: false,
+    expiresIn: 60 * 60,
+    sendVerificationEmail: async ({ user, url }) => {
+      try {
+        await sendVerificationMail(user.email, url);
+      } catch (error) {
+        // Never break sign-up because of mail trouble; the sign-in page can
+        // send a fresh link.
+        console.error("[email] verification mail failed:", error);
+      }
+    },
   },
 
   session: {

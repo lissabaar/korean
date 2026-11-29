@@ -484,9 +484,21 @@ BETTER_AUTH_URL       # the site's own URL (http://localhost:3000 locally)
 FREE_AI_CREDITS       # optional, default 20 per user
 AI_DAILY_BUDGET_CREDITS # optional, default 300 across all free users
 UNLIMITED_AI_EMAILS   # comma-separated; the owner's account
+RESEND_API_KEY        # sends the confirmation mail (Resend, domain haniword.com verified there)
+EMAIL_FROM            # optional, default "HANIWORD <no-reply@haniword.com>"
 GOOGLE_CLIENT_ID      # optional; with the secret, shows "Continue with Google"
 GOOGLE_CLIENT_SECRET
 ```
+
+**Email confirmation.** Password sign-in needs a confirmed address
+(`requireEmailVerification` in `lib/auth.ts`). Better Auth mails the link on
+sign-up and again when an unconfirmed address tries to sign in
+(`lib/email.ts`, Resend over fetch, free tier 100 mails/day). The link does
+NOT sign anyone in (`autoSignInAfterVerification: false`): the person signs in
+on the form afterwards, so the anonymous session is still there and
+`moveAnonymousData` carries the words over. Google accounts are confirmed by
+Google; accounts existing before the switch were marked confirmed by migration
+`20261129050000`. Password reset is not built yet.
 
 **Pronunciation** (`SpeakButton`, `speakKorean`): first a real audio file from
 `/api/tts` (Gemini TTS, `lib/tts.ts`; model `GEMINI_TTS_MODEL`, voice
@@ -528,7 +540,7 @@ Run Node through `npm run …`: the project `.npmrc` sets
 - Hanja practice is plain flip cards (no schedule); `SHARES_HANJA`
   relations are still unused.
 - Billing: no plans shown anywhere; see PAYMENTS.md
-- Email verification: off (needs a mail provider such as Resend + a domain)
+- (Email verification is built: see `lib/email.ts`, below.)
 - The old 10-word starter deck (`starter-deck.ts`, "No words yet?" button)
   is superseded by the starter categories — new accounts are seeded before
   it can show; remove it when convenient

@@ -60,7 +60,9 @@ export default function PrivacyPage() {
 
       <h2 className={h2}>Where it goes</h2>
       <p className={p}>
-        The site runs on Vercel and stores data in a Neon PostgreSQL database. Text and images you
+        The site runs on Vercel and stores data in a Neon PostgreSQL database. When you create an
+        account with a password, your email address is passed to Resend, which sends the
+        confirmation mail. Text and images you
         add are sent to {aiProvider() === "gemini" ? GEMINI_TEXT : CLAUDE_TEXT} Files are read in your browser: only their text, or a reduced copy of an image,
         is sent. Dictionary data comes from the Korean learners&apos; dictionary (한국어기초사전) of the
         National Institute of Korean Language.
