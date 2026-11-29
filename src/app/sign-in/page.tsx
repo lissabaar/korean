@@ -13,13 +13,15 @@ import { googleEnabled } from "@/lib/auth";
 /**
  * The sign-in page; `googleEnabled` shows the Google button only when its keys
  * are set. `?verified=1` is where the link in the confirmation mail lands:
- * the form then says the address is confirmed.
+ * the form then says the address is confirmed, or — with `&error=…` from
+ * Better Auth — that the link was old or broken.
  */
 export default async function SignInPage({
   searchParams,
 }: {
-  searchParams: Promise<{ verified?: string }>;
+  searchParams: Promise<{ verified?: string; error?: string }>;
 }) {
-  const { verified } = await searchParams;
-  return <AuthForm mode="sign-in" googleEnabled={googleEnabled} justVerified={verified === "1"} />;
+  const { verified, error } = await searchParams;
+  const link = verified !== "1" ? undefined : error ? "bad" : "ok";
+  return <AuthForm mode="sign-in" googleEnabled={googleEnabled} verifyLink={link} />;
 }

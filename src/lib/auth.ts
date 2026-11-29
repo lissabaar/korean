@@ -120,7 +120,13 @@ export const auth = betterAuth({
     expiresIn: 60 * 60,
     sendVerificationEmail: async ({ user, url }) => {
       try {
-        await sendVerificationMail(user.email, url);
+        // Wherever the request came from (sign-up, a sign-in attempt, "send
+        // again"), the link always ends on the sign-in page with a "confirmed,
+        // now sign in" note — not on the home page, where the person would
+        // look signed out. On a bad or old link Better Auth adds &error=….
+        const link = new URL(url);
+        link.searchParams.set("callbackURL", "/sign-in?verified=1");
+        await sendVerificationMail(user.email, link.toString());
       } catch (error) {
         // Never break sign-up because of mail trouble; the sign-in page can
         // send a fresh link.

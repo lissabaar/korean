@@ -22,17 +22,18 @@ import { authClient, signIn, signUp } from "@/lib/auth-client";
 
 /**
  * `mode` picks sign-in or sign-up (sign-up also asks for an optional name).
- * `googleEnabled` shows "Continue with Google". `justVerified` shows a note
- * that the address was just confirmed (the link in the mail leads here).
+ * `googleEnabled` shows "Continue with Google". `verifyLink` is set when the
+ * person came from the link in the confirmation mail: "ok" shows "Email
+ * confirmed, sign in", "bad" says the link was old (signing in sends a new one).
  */
 export default function AuthForm({
   mode,
   googleEnabled,
-  justVerified = false,
+  verifyLink,
 }: {
   mode: "sign-in" | "sign-up";
   googleEnabled: boolean;
-  justVerified?: boolean;
+  verifyLink?: "ok" | "bad";
 }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -132,9 +133,19 @@ export default function AuthForm({
           : "Pick up where your reviews left off. Words added without an account come along."}
       </p>
 
-      {justVerified && (
-        <p role="status" className="mb-4 rounded-md bg-celadon-soft px-3 py-2 text-sm text-celadon-deep">
-          Email confirmed. Sign in to continue.
+      {verifyLink === "ok" && (
+        <p role="status" className="mb-6 flex items-start gap-2 rounded-md bg-celadon-soft px-3 py-2.5 text-sm text-celadon-deep">
+          <i className="bi bi-check-circle-fill mt-0.5" aria-hidden />
+          <span>
+            <span className="font-medium">Email confirmed.</span> Now sign in with your email and
+            password.
+          </span>
+        </p>
+      )}
+      {verifyLink === "bad" && (
+        <p role="alert" className="mb-6 rounded-md bg-clay-soft px-3 py-2.5 text-sm text-clay">
+          This confirmation link is older than an hour or was already used. Sign in below and we
+          will send a fresh one.
         </p>
       )}
 
