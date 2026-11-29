@@ -486,6 +486,8 @@ AI_DAILY_BUDGET_CREDITS # optional, default 300 across all free users
 UNLIMITED_AI_EMAILS   # comma-separated; the owner's account
 RESEND_API_KEY        # sends the confirmation mail (Resend, domain haniword.com verified there)
 EMAIL_FROM            # optional, default "HANIWORD <no-reply@haniword.com>"
+RESEND_WEBHOOK_SECRET # signing secret of the Resend webhook → /api/inbound
+INBOUND_FORWARD_TO    # where mail to any @haniword.com address is forwarded (owner's inbox)
 GOOGLE_CLIENT_ID      # optional; with the secret, shows "Continue with Google"
 GOOGLE_CLIENT_SECRET
 ```
@@ -503,6 +505,12 @@ Google; accounts existing before the switch were marked confirmed by migration
 on /reset-password?token=…; saving signs out other devices and marks the
 address confirmed (`onPasswordReset`). The request page never says whether an
 account exists.
+
+**Mail to @haniword.com** (support@ etc.): the domain's MX points to Resend
+(receiving enabled there); Resend posts `email.received` to `/api/inbound`,
+which checks the Svix signature and forwards the message unchanged to
+`INBOUND_FORWARD_TO` (`resend` SDK, `emails.receiving.forward`). Each
+forward counts against Resend's 100 sends/day.
 
 **Pronunciation** (`SpeakButton`, `speakKorean`): first a real audio file from
 `/api/tts` (Gemini TTS, `lib/tts.ts`; model `GEMINI_TTS_MODEL`, voice
