@@ -16,6 +16,8 @@
 
 import { createHash } from "node:crypto";
 import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI as PostHogGoogleGenAI } from "@posthog/ai/gemini";
+import { aiObservabilityCallOptions, aiObservabilityPosthog } from "./ai-observability";
 
 /** TTS model; override with GEMINI_TTS_MODEL (a different model, e.g. a newer preview). */
 export const TTS_MODEL = process.env.GEMINI_TTS_MODEL || "gemini-2.5-flash-preview-tts";
@@ -84,7 +86,10 @@ export function pcmToWav(pcm: Uint8Array): Uint8Array {
 export async function synthesizeKorean(text: string): Promise<Speech> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error("Missing GEMINI_API_KEY.");
-  const genai = new GoogleGenAI({ apiKey, httpOptions: { apiVersion: "v1beta" } });
+  const options = { apiKey, httpOptions: { apiVersion: "v1beta" } };
+  const genai = aiObservabilityPosthog
+    ? new PostHogGoogleGenAI({ ...options, posthog: aiObservabilityPosthog })
+    : new GoogleGenAI(options);
   const response = await genai.models.generateContent({
     model: TTS_MODEL,
     contents: [{ parts: [{ text: `Say this Korean text clearly and a little slowly, nothing else: ${text}` }] }],
@@ -92,6 +97,7 @@ export async function synthesizeKorean(text: string): Promise<Speech> {
       responseModalities: ["AUDIO"],
       speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: TTS_VOICE } } },
     },
+    ...aiObservabilityCallOptions(),
   });
   const base64 = response.candidates?.[0]?.content?.parts?.find((part) => part.inlineData?.data)?.inlineData?.data;
   if (!base64) throw new Error("Gemini returned no audio.");

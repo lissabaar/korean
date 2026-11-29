@@ -25,6 +25,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import posthog from "posthog-js";
 import type { AnalysisResult, RecheckResult, WordCandidate } from "@/lib/ingest/analyze";
 import {
   isTopicRequest,
@@ -315,6 +316,11 @@ export default function AddWords({
     setAdded({ created: 0, pending: 0, alreadySaved: 0 });
     setError(null);
     setStage("preview");
+    posthog.capture("word_import_started", {
+      source_count: all.length,
+      source_kinds: [...new Set(all.map((source) => source.kind))].sort(),
+      automatic_add: autoAdd,
+    });
 
     const jobs = initial.flatMap((source) => {
       const doneBefore = autoAdd ? loadDoneParts(source, phrases) : new Set<number>();
@@ -501,6 +507,13 @@ export default function AddWords({
     result.alreadySaved = data.alreadySaved?.length ?? 0;
     result.failed = data.skipped ?? [];
     result.entryIds = data.entryIds ?? [];
+    if (result.created > 0) {
+      posthog.capture("words_added", {
+        source_kind: source.kind,
+        words_created: result.created,
+        words_pending_dictionary: result.pending,
+      });
+    }
     return result;
   }
 

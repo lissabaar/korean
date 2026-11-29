@@ -13,6 +13,7 @@
 
 import { NextResponse } from "next/server";
 import { ai, dictionaryKeys, prisma } from "@/lib/clients";
+import { withAiObservabilityContext } from "@/lib/ai-observability";
 import { getUserId } from "@/lib/session";
 import { fillMissingExamples } from "@/lib/words/examples";
 
@@ -25,7 +26,9 @@ export async function POST() {
   const userId = await getUserId();
   if (!userId) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
   try {
-    return NextResponse.json(await fillMissingExamples(prisma, ai, dictionaryKeys, userId));
+    return await withAiObservabilityContext(userId, "fill_examples", async () =>
+      NextResponse.json(await fillMissingExamples(prisma, ai, dictionaryKeys, userId)),
+    );
   } catch (error) {
     console.error("Filling examples failed:", error);
     return NextResponse.json({ error: "Could not add examples. Try again." }, { status: 500 });

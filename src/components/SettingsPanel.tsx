@@ -19,6 +19,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { signOut } from "@/lib/auth-client";
+import posthog from "posthog-js";
 import { MASTERED_AFTER_OPTIONS, MASTERY_STREAK } from "@/lib/review/mastery";
 import { ThemeChoice } from "./ThemeToggle";
 
@@ -463,7 +464,11 @@ export default function SettingsPanel({
             <button
               type="button"
               onClick={async () => {
-                await signOut();
+                const result = await signOut();
+                if (!result.error) {
+                  posthog.capture("user_signed_out");
+                  posthog.reset();
+                }
                 router.push("/");
                 router.refresh();
               }}

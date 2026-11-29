@@ -28,6 +28,8 @@
  */
 
 import { GoogleGenAI, FinishReason, ThinkingLevel } from "@google/genai";
+import { GoogleGenAI as PostHogGoogleGenAI } from "@posthog/ai/gemini";
+import { aiObservabilityPosthog } from "./ai-observability";
 import type { AiClient, AiContentBlock, AiParsedResponse, AiParseParams } from "./ai";
 
 /** GEMINI_THINKING values → the SDK's thinking levels. */
@@ -92,12 +94,15 @@ function stopReason(reason: FinishReason | undefined, blocked: boolean): string 
  * pass a fake fetch to check the request without a key or a network).
  */
 export function createGeminiClient(apiKey: string, fetchImpl?: typeof fetch): AiClient {
-  const genai = new GoogleGenAI({
+  const options = {
     apiKey,
     // v1beta, because that is the version Google's own examples for structured
     // output and thinking levels use; the SDK's default (v1) may lag behind.
     httpOptions: { apiVersion: "v1beta", ...(fetchImpl ? { fetch: fetchImpl } : {}) },
-  });
+  };
+  const genai = aiObservabilityPosthog
+    ? new PostHogGoogleGenAI({ ...options, posthog: aiObservabilityPosthog })
+    : new GoogleGenAI(options);
 
   return {
     messages: {
@@ -122,6 +127,13 @@ export function createGeminiClient(apiKey: string, fetchImpl?: typeof fetch): Ai
             thinkingConfig: { thinkingLevel: thinkingLevel() },
             abortSignal: options?.signal,
           },
+          ...(params.posthogDistinctId
+            ? {
+                posthogDistinctId: params.posthogDistinctId,
+                posthogTraceId: params.posthogTraceId,
+                posthogProperties: params.posthogProperties,
+              }
+            : {}),
         });
 
         const usageMetadata = response.usageMetadata;

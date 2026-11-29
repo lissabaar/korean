@@ -42,7 +42,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <>
       {needsStarter && <StarterSeed />}
       {/* Keeps cards and the app itself on the device for offline study. */}
-      <OfflineSync userId={user.id} />
+      <OfflineSync
+        userId={user.id}
+        email={user.isAnonymous ? null : user.email}
+        name={user.isAnonymous ? null : user.name}
+      />
       <Nav email={user.isAnonymous ? null : user.email} />
       {children}
       {/* Required by the dictionary's licence (CC BY-SA 2.0 KR): name the source. */}

@@ -15,6 +15,7 @@
 
 import { NextResponse } from "next/server";
 import { ai, prisma } from "@/lib/clients";
+import { withAiObservabilityContext } from "@/lib/ai-observability";
 import { getUserId } from "@/lib/session";
 import { ResortError, resortBatch, resortPlan } from "@/lib/words/resort";
 
@@ -35,7 +36,9 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => ({}));
   const cursor = typeof body.cursor === "string" ? body.cursor : null;
   try {
-    return NextResponse.json(await resortBatch(prisma, ai, userId, cursor));
+    return await withAiObservabilityContext(userId, "resort_categories", async () =>
+      NextResponse.json(await resortBatch(prisma, ai, userId, cursor)),
+    );
   } catch (error) {
     if (error instanceof ResortError) {
       return NextResponse.json({ error: error.message }, { status: 400 });

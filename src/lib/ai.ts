@@ -91,6 +91,10 @@ export interface AiParseParams<T> {
   system?: string;
   messages: { role: "user"; content: string | AiContentBlock[] }[];
   output_config: { format: AiOutputFormat<T> };
+  /** PostHog wrapper context supplied by the request-scoped server client. */
+  posthogDistinctId?: string;
+  posthogTraceId?: string;
+  posthogProperties?: { $ai_session_id: string; ai_operation: string };
 }
 
 /**

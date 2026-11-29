@@ -10,6 +10,8 @@
  */
 
 import Anthropic from "@anthropic-ai/sdk";
+import { Anthropic as PostHogAnthropic } from "@posthog/ai/anthropic";
+import { aiObservabilityCallOptions, aiObservabilityPosthog } from "./ai-observability";
 import { aiProvider, type AiClient } from "./ai";
 import { createGeminiClient } from "./ai-gemini";
 import type { DictionaryKeys } from "./dictionary/krdict";
@@ -22,10 +24,23 @@ export { prisma } from "./db";
  * `messages.parse` has the shape `AiClient` describes (the cast only narrows
  * its much larger type to the part the app uses).
  */
-export const ai: AiClient =
+const providerAi: AiClient =
   aiProvider() === "gemini"
     ? createGeminiClient(requireEnv("GEMINI_API_KEY"))
-    : (new Anthropic({ apiKey: requireEnv("ANTHROPIC_API_KEY") }) as unknown as AiClient);
+    : (aiObservabilityPosthog
+        ? (new PostHogAnthropic({
+            apiKey: requireEnv("ANTHROPIC_API_KEY"),
+            posthog: aiObservabilityPosthog,
+          }) as unknown as AiClient)
+        : (new Anthropic({ apiKey: requireEnv("ANTHROPIC_API_KEY") }) as unknown as AiClient));
+
+/** Add the request's user, session, and trace context to every provider call. */
+export const ai: AiClient = {
+  messages: {
+    parse: (params, options) =>
+      providerAi.messages.parse({ ...params, ...aiObservabilityCallOptions() }, options),
+  },
+};
 
 export const dictionaryKeys: DictionaryKeys = {
   krdict: requireEnv("KRDICT_API_KEY"),

@@ -14,6 +14,7 @@
 
 import { NextResponse } from "next/server";
 import { AiQuotaError } from "@/lib/ai-budget";
+import { withAiObservabilityContext } from "@/lib/ai-observability";
 import { ai, dictionaryKeys, prisma } from "@/lib/clients";
 import { getUserId } from "@/lib/session";
 import { EditError } from "@/lib/words/edit";
@@ -40,7 +41,9 @@ export async function POST(_request: Request, { params }: Params) {
   const userId = await getUserId();
   if (!userId) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
   try {
-    return NextResponse.json({ example: await writeExample(prisma, ai, userId, (await params).id) });
+    return await withAiObservabilityContext(userId, "write_example", async () =>
+      NextResponse.json({ example: await writeExample(prisma, ai, userId, (await params).id) }),
+    );
   } catch (error) {
     if (error instanceof EditError) return NextResponse.json({ error: error.message }, { status: error.status });
     if (error instanceof AiQuotaError) {

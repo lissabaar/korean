@@ -11,6 +11,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import posthog from "posthog-js";
 
 /** The button with its busy / error state. */
 export default function StarterDeckButton() {
@@ -26,6 +27,7 @@ export default function StarterDeckButton() {
       const response = await fetch("/api/starter-deck", { method: "POST" });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Could not add the starter deck.");
+      posthog.capture("starter_deck_added");
       router.refresh();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not add the starter deck.");
