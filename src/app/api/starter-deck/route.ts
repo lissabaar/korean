@@ -22,14 +22,14 @@ export async function POST() {
   const userId = await getUserId();
   if (!userId) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
   try {
-    const result = await addStarterDeck(prisma, userId);
+    const added = await addStarterDeck(prisma, userId);
     posthogLogger?.emit({
       body: "starter_deck_created",
       severityNumber: SeverityNumber.INFO,
-      attributes: { "log.source": "starter_deck", "starter_deck.words_added": result.added },
+      attributes: { "log.source": "starter_deck", "starter_deck.words_added": added },
     });
     after(() => posthogLogProvider?.forceFlush().catch(() => {}));
-    return NextResponse.json({ added: result.added });
+    return NextResponse.json({ added });
   } catch (error) {
     posthogLogger?.emit({
       body: "starter_deck_creation_failed",
