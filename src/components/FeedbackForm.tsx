@@ -10,6 +10,7 @@
  */
 
 import { useState } from "react";
+import posthog from "posthog-js";
 
 /** The choices above the text box: value sent to the API and its label. */
 const KINDS = [
@@ -42,6 +43,7 @@ export default function FeedbackForm({ email, page }: { email: string; page: str
       const data = (await response.json().catch(() => ({}))) as { error?: string };
       return setError(data.error ?? "That did not work. Try again.");
     }
+    posthog.capture("feedback_submitted", { feedback_kind: kind });
     setSent(true);
   }
 

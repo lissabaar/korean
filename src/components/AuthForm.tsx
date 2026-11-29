@@ -19,6 +19,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Logo from "@/components/Logo";
 import { authClient, signIn, signUp } from "@/lib/auth-client";
+import posthog from "posthog-js";
 
 /**
  * `mode` picks sign-in or sign-up (sign-up also asks for an optional name).
@@ -83,10 +84,12 @@ export default function AuthForm({
 
     // Sign-up does not sign the person in until the address is confirmed.
     if (isSignUp) {
+      posthog.capture("account_created", { signup_method: "email" });
       setMailSentTo(email);
       return;
     }
 
+    posthog.capture("user_signed_in", { sign_in_method: "email" });
     router.push("/");
     router.refresh();
   }

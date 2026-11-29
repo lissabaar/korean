@@ -7,7 +7,9 @@
  * Runs on the server only, so it may use secret keys and the database.
  */
 
-import { NextResponse } from "next/server";
+import { SeverityNumber } from "@opentelemetry/api-logs";
+import { after, NextResponse } from "next/server";
+import { posthogLogger, posthogLogProvider } from "@/instrumentation";
 import { prisma } from "@/lib/db";
 import { getUserId } from "@/lib/session";
 import { addStarterDeck } from "@/lib/words/starter-deck";
@@ -20,8 +22,21 @@ export async function POST() {
   const userId = await getUserId();
   if (!userId) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
   try {
-    return NextResponse.json({ added: await addStarterDeck(prisma, userId) });
+    const result = await addStarterDeck(prisma, userId);
+    posthogLogger?.emit({
+      body: "starter_deck_created",
+      severityNumber: SeverityNumber.INFO,
+      attributes: { "log.source": "starter_deck", "starter_deck.words_added": result.added },
+    });
+    after(() => posthogLogProvider?.forceFlush().catch(() => {}));
+    return NextResponse.json({ added: result.added });
   } catch (error) {
+    posthogLogger?.emit({
+      body: "starter_deck_creation_failed",
+      severityNumber: SeverityNumber.ERROR,
+      attributes: { "log.source": "starter_deck" },
+    });
+    after(() => posthogLogProvider?.forceFlush().catch(() => {}));
     console.error("Starter deck failed:", error);
     return NextResponse.json({ error: "Could not add the starter deck." }, { status: 500 });
   }

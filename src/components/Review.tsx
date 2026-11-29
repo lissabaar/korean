@@ -20,6 +20,7 @@
 
 import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import posthog from "posthog-js";
 import type { DeckStats, ReviewItem, StudyMode } from "@/lib/review/queue";
 import type { AnswerResult } from "@/lib/review/submit";
 import { stepsToLearn, typedFromStreak } from "@/lib/review/steps";
@@ -590,6 +591,15 @@ function Question({
         if (item.phase === "LEARNING" && !result.graduated) void updateLearning(item, result.learningStreak);
         else void forgetCard(item.cardId);
       };
+      const captureAnswer = (answerResult: AnswerResult, submittedOffline: boolean) => {
+        posthog.capture("study_answer_submitted", {
+          phase: item.phase,
+          exercise_type: item.exercise,
+          correct: answerResult.correct,
+          used_hint: usedHint,
+          submitted_offline: submittedOffline,
+        });
+      };
       try {
         if (offline) throw new TypeError("offline");
         const response = await fetchWithTimeout("/api/review/answer", {
@@ -607,6 +617,7 @@ function Question({
         if (!response.ok) throw new Error(data.error ?? "Could not save that answer.");
         setResult(data);
         track(data);
+        captureAnswer(data, false);
         // Hear the word right after answering, while it is on screen.
         if (autoPlay) void speakKorean(item.back.lemma);
       } catch (cause) {
@@ -616,6 +627,7 @@ function Question({
           const result = gradeOffline(item, body, usedHint, (await loadPack())?.acceptTypos ?? false);
           enqueue({ kind: "answer", cardId: item.cardId, usedHint, ...body });
           track(result);
+          captureAnswer(result, true);
           setResult(result);
           onOffline?.();
           markOffline();

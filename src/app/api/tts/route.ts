@@ -21,6 +21,7 @@
 
 import { NextResponse } from "next/server";
 import { assertCanUseAi, AiQuotaError, recordAiUsage } from "@/lib/ai-budget";
+import { withAiObservabilityContext } from "@/lib/ai-observability";
 import { prisma } from "@/lib/db";
 import { getUserId } from "@/lib/session";
 import { audioKey, synthesizeKorean, TTS_MAX_CHARS, TTS_MODEL, TTS_VOICE } from "@/lib/tts";
@@ -56,20 +57,22 @@ export async function GET(request: Request) {
   if (stored) return wavResponse(stored.data);
 
   try {
-    const balance = await assertCanUseAi(prisma, userId);
-    const speech = await synthesizeKorean(text);
-    await recordAiUsage(prisma, userId, balance.unlimited, TTS_MODEL, {
-      input_tokens: speech.inputTokens,
-      output_tokens: speech.outputTokens,
+    return await withAiObservabilityContext(userId, "synthesize_korean_speech", async () => {
+      const balance = await assertCanUseAi(prisma, userId);
+      const speech = await synthesizeKorean(text);
+      await recordAiUsage(prisma, userId, balance.unlimited, TTS_MODEL, {
+        input_tokens: speech.inputTokens,
+        output_tokens: speech.outputTokens,
+      });
+      await prisma.wordAudio
+        .upsert({
+          where: { key },
+          create: { key, text, voice: TTS_VOICE, data: new Uint8Array(speech.wav) },
+          update: {},
+        })
+        .catch((error: unknown) => console.error("Could not store word audio:", error));
+      return wavResponse(speech.wav);
     });
-    await prisma.wordAudio
-      .upsert({
-        where: { key },
-        create: { key, text, voice: TTS_VOICE, data: new Uint8Array(speech.wav) },
-        update: {},
-      })
-      .catch((error: unknown) => console.error("Could not store word audio:", error));
-    return wavResponse(speech.wav);
   } catch (error) {
     if (error instanceof AiQuotaError) return NextResponse.json({ error: error.message }, { status: 402 });
     console.error("Text-to-speech failed:", error);

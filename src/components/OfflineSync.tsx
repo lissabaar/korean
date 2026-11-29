@@ -18,6 +18,7 @@
  */
 
 import { useEffect } from "react";
+import posthog from "posthog-js";
 import { dropEvents, loadPack, queuedEvents, savePack, setCurrentOfflineUser } from "@/lib/offline/store";
 import type { OfflinePack } from "@/lib/offline/types";
 
@@ -28,8 +29,26 @@ import type { OfflinePack } from "@/lib/offline/types";
  */
 const PACK_MAX_AGE_MS = 6 * 60 * 60 * 1000;
 
-export default function OfflineSync({ userId }: { userId: string }) {
+export default function OfflineSync({
+  userId,
+  email,
+  name,
+}: {
+  userId: string;
+  email: string | null;
+  name: string | null;
+}) {
   useEffect(() => {
+    // The session's primary key is stable across email or display-name changes.
+    // Running on app loads restores identity after a browser refresh, so automatic
+    // events and captured exceptions use this user until the session ends.
+    if (process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN && process.env.NEXT_PUBLIC_POSTHOG_HOST) {
+      posthog.identify(userId, {
+        ...(email ? { email } : {}),
+        ...(name ? { name } : {}),
+      });
+    }
+
     setCurrentOfflineUser(userId);
     // The first version kept the pack in localStorage; it lives in IndexedDB now.
     try {
@@ -80,6 +99,6 @@ export default function OfflineSync({ userId }: { userId: string }) {
     void run();
     window.addEventListener("online", run);
     return () => window.removeEventListener("online", run);
-  }, [userId]);
+  }, [email, name, userId]);
   return null;
 }

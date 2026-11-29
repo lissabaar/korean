@@ -17,6 +17,7 @@ import { analyzeText } from "@/lib/ingest/analyze";
 import { ai, dictionaryKeys, prisma } from "@/lib/clients";
 import { getUserId } from "@/lib/session";
 import { AiQuotaError, assertCanUseAi, getAiBalance } from "@/lib/ai-budget";
+import { withAiObservabilityContext } from "@/lib/ai-observability";
 import { DictionaryError } from "@/lib/dictionary/krdict";
 import {
   IMAGE_MEDIA_TYPES,
@@ -92,18 +93,20 @@ export async function POST(request: Request) {
     if (!userId) {
       return NextResponse.json({ error: "Sign in first." }, { status: 401 });
     }
-    const budget = await assertCanUseAi(prisma, userId);
-    const result = await analyzeText(prisma, ai, dictionaryKeys, {
-      userId,
-      source,
-      unlimitedAi: budget.unlimited,
-      phrases: body.phrases === "only" ? "only" : body.phrases === true,
-      maxWords: body.maxWords,
-    });
-    const after = await getAiBalance(prisma, userId);
-    return NextResponse.json({
-      ...result,
-      aiCreditsLeft: after.unlimited ? null : after.remaining,
+    return await withAiObservabilityContext(userId, "word_import_analysis", async () => {
+      const budget = await assertCanUseAi(prisma, userId);
+      const result = await analyzeText(prisma, ai, dictionaryKeys, {
+        userId,
+        source,
+        unlimitedAi: budget.unlimited,
+        phrases: body.phrases === "only" ? "only" : body.phrases === true,
+        maxWords: body.maxWords,
+      });
+      const after = await getAiBalance(prisma, userId);
+      return NextResponse.json({
+        ...result,
+        aiCreditsLeft: after.unlimited ? null : after.remaining,
+      });
     });
   } catch (error) {
     if (error instanceof AiQuotaError) {

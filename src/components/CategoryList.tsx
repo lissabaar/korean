@@ -15,6 +15,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
+import posthog from "posthog-js";
 import type { ResortBatchResult, ResortPlan } from "@/lib/words/resort";
 import IconPicker from "./IconPicker";
 import WordEditor from "./WordEditor";
@@ -262,6 +263,7 @@ export default function CategoryList({
           if (!newName.trim()) return;
           structural(async () => {
             await send("/api/categories", "POST", { name: newName });
+            posthog.capture("category_created");
             setNewName("");
           });
         }}
