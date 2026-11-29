@@ -395,7 +395,7 @@ gets the server-rendered `Landing` (h1, how it works, JSON-LD), with
 `StartAnonymous` only as its status line. `lib/site.ts` holds name/URL/
 description; root metadata has a title template, Open Graph and canonical;
 `app/robots.ts` disallows the API and personal pages (also noindex),
-`app/sitemap.ts` lists /, /sign-up, /sign-in, /privacy. No analytics or
+`app/sitemap.ts` lists /, /sign-up, /sign-in, /privacy, /credits. No analytics or
 tracking — only strictly necessary storage, so no cookie banner;
 `/privacy` must stay true when that changes.
 
@@ -488,6 +488,7 @@ RESEND_API_KEY        # sends the confirmation mail (Resend, domain haniword.com
 EMAIL_FROM            # optional, default "HANIWORD <no-reply@haniword.com>"
 RESEND_WEBHOOK_SECRET # signing secret of the Resend webhook → /api/inbound
 INBOUND_FORWARD_TO    # where mail to any @haniword.com address is forwarded (owner's inbox)
+FEEDBACK_TO           # optional; default feedback@haniword.com
 GOOGLE_CLIENT_ID      # optional; with the secret, shows "Continue with Google"
 GOOGLE_CLIENT_SECRET
 ```
@@ -511,6 +512,16 @@ account exists.
 which checks the Svix signature and forwards the message unchanged to
 `INBOUND_FORWARD_TO` (`resend` SDK, `emails.receiving.forward`). Each
 forward counts against Resend's 100 sends/day.
+
+**Feedback** (`/feedback`, link in the footer and Settings): real accounts
+only (anonymous → sign-in prompt, API 403). `/api/feedback` stores the
+message in `Feedback` first (max 10 per user per day), then mails it to
+`FEEDBACK_TO` (default feedback@haniword.com → inbound → owner) with the
+user as Reply-To. `/credits` lists data sources and licences (KRDict CC
+BY-SA 2.0 KR: adapted dictionary text stays under it; Unihan; Bootstrap
+Icons). To check: KRDict says examples quoted from a cited source (출전)
+belong to their authors — the loader keeps only example text; verify the
+data has no cited examples before relying on that.
 
 **Pronunciation** (`SpeakButton`, `speakKorean`): first a real audio file from
 `/api/tts` (Gemini TTS, `lib/tts.ts`; model `GEMINI_TTS_MODEL`, voice

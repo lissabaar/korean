@@ -93,6 +93,7 @@ model User {
   sessions        Session[]
   accounts        Account[]
   aiUsage         AiUsage[]
+  feedback        Feedback[]
   dictionaryUsage DictionaryUsage[]
 
   @@map("user")
@@ -634,4 +635,23 @@ model OfflineEvent {
   processedAt DateTime @default(now())
 
   @@index([userId])
+}
+
+// Messages sent from the /feedback page (signed-in users only). Kept here as
+// well as mailed to the owner (lib/email.ts sendFeedbackMail), so nothing is
+// lost when a mail fails; also used to cap how many a user sends per day.
+model Feedback {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // "idea" | "bug" | "other" — what the person picked on the form.
+  kind      String
+  message   String
+  // The page the person came from, when known (helps with bug reports).
+  page      String?
+  // Whether the mail to the owner went out.
+  mailed    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
 }

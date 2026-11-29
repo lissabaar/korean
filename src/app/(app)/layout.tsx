@@ -61,8 +61,16 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           CC BY-SA 2.0 KR
         </a>
         .{" "}
+        <a href="/credits" className="underline underline-offset-2">
+          Credits &amp; licences
+        </a>
+        {" · "}
         <a href="/privacy" className="underline underline-offset-2">
           Privacy
+        </a>
+        {" · "}
+        <a href="/feedback" className="underline underline-offset-2">
+          Feedback
         </a>
       </footer>
     </>

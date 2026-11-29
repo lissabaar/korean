@@ -261,6 +261,9 @@ hangugo/
 │   │   ├── privacy/page.tsx         /privacy — что храним и почему нет баннера про куки
 │   │   ├── sign-in/page.tsx         /sign-in — вход
 │   │   ├── sign-up/page.tsx         /sign-up — регистрация
+│   │   ├── credits/page.tsx          /credits — источники данных и лицензии (словарь CC BY-SA, Unihan, иконки)
+│   │   ├── (app)/feedback/page.tsx   /feedback — форма отзыва (только для зарегистрированных); письмо уходит на feedback@haniword.com
+│   │   ├── api/feedback/route.ts     сохраняет отзыв в таблицу Feedback и отправляет письмо
 │   │   ├── forgot-password/page.tsx  /forgot-password — «забыли пароль?»: письмо со ссылкой
 │   │   ├── reset-password/page.tsx   /reset-password — сюда ведёт ссылка из письма, ввод нового пароля
 │   │   ├── (app)/                   само приложение (группа: в адрес не попадает)
@@ -321,6 +324,7 @@ hangugo/
 │   │   ├── StarterSeed.tsx          невидимый: новому аккаунту без слов добавляет готовые категории
 │   │   ├── StatsView.tsx            статистика в браузере (дни — по часовому поясу пользователя)
 │   │   ├── HanjaBrowser.tsx         страница ханча: поиск, группы по слогам, «ещё слова», тренировка
+│   │   ├── FeedbackForm.tsx         форма отзыва: тип (идея / проблема / другое) и текст
 │   │   ├── PasswordReset.tsx        формы сброса пароля (запрос ссылки и новый пароль)
 │   │   ├── Logo.tsx                 надпись HANIWORD («HANI» на полоске-маркере) — меню, вход, privacy
 │   │   └── OfflineSync.tsx          невидимый: шлёт офлайн-ответы, обновляет пакет, включает service worker

@@ -73,6 +73,10 @@ export default function Landing({ status }: { status?: React.ReactNode }) {
       </p>
       <p className="mt-12 text-xs text-muted">
         Dictionary data: 한국어기초사전, National Institute of Korean Language, CC BY-SA 2.0 KR ·{" "}
+        <Link href="/credits" className="underline underline-offset-2">
+          Credits &amp; licences
+        </Link>{" "}
+        ·{" "}
         <Link href="/privacy" className="underline underline-offset-2">
           Privacy
         </Link>

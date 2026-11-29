@@ -472,6 +472,12 @@ export default function SettingsPanel({
               <i className="bi bi-box-arrow-right mr-1.5" aria-hidden />
               Sign out
             </button>
+            <p className="mt-4 text-sm text-muted">
+              Ideas or problems?{" "}
+              <Link href="/feedback?from=/settings" className="text-celadon-deep underline underline-offset-4">
+                Send feedback
+              </Link>
+            </p>
           </>
         )}
       </section>
